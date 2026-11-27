@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>محاكي ضيف ساعة ويلي — النسخة الواقعية</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: #050609;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 980px;
+    background: #0d111a;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+  }
+
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    background: linear-gradient(90deg, #091630 0%, #10244a 65%, #183263 100%);
+    border-bottom: 2px solid #facc15;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: #facc15;
+    color: #081224;
+    font-weight: 900;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .brand-title h1 {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(5, 10, 22, 0.78);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    color: #fde047;
+    font-weight: 700;
+  }
+
+  #setupScreen {
+    padding: 18px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .setup-card {
+    background: #141b2b;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .setup-card h2 {
+    font-size: 1.05rem;
+    color: #fde047;
+  }
+
+  .setup-card p {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+
+  .gender-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .gender-option {
+    background: #0c111d;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: 0.18s ease;
+  }
+
+  .gender-option.active {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.12);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.16);
+  }
+
+  .gender-option canvas {
+    width: 94px;
+    height: 94px;
+    border-radius: 12px;
+    background: #07090f;
+  }
+
+  .gender-option span {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  .step-box {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    background: #0d1321;
+    border: 1px solid rgba(250, 204, 21, 0.28);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .step-box label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #fde047;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #080c14;
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .text-input:focus {
+    border-color: #facc15;
+  }
+
+  .clans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 9px;
+  }
+
+  .clan-btn {
+    padding: 12px 10px;
+    border-radius: 11px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.9rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.16s ease;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .clan-btn.active {
+    transform: scale(1.03);
+    border-color: #ffffff !important;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  }
+
+  .primary-btn {
+    width: 100%;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #eab308 0%, #facc15 100%);
+    color: #081122;
+    font-size: 0.98rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .twitter-share-btn {
+    width: 100%;
+    padding: 13px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    background: #000000;
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+
+  .twitter-share-btn:hover {
+    background: #14171a;
+    border-color: #38bdf8;
+  }
+
+  #studioScreen {
+    display: none;
+    flex-direction: column;
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 240px;
+    background: #040507;
+    overflow: hidden;
+  }
+
+  #studioCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .dialogue-panel {
+    padding: 14px 16px 18px;
+    background: #0e1422;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .speaker-card {
+    background: #151e32;
+    border-right: 4px solid #facc15;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .speaker-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #facc15;
+    margin-bottom: 4px;
+  }
+
+  .speaker-line {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #f8fafc;
+  }
+
+  .guest-reply-banner {
+    display: none;
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+    color: #dbeafe;
+    line-height: 1.5;
+  }
+
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .choice-btn {
+    width: 100%;
+    text-align: right;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #172137;
+    color: #f8fafc;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+
+  .choice-btn:hover,
+  .choice-btn:active {
+    border-color: #facc15;
+    background: #202e4c;
+  }
+
+  .choice-btn.other-btn {
+    border-style: dashed;
+    border-color: #38bdf8;
+    color: #7dd3fc;
+  }
+
+  .custom-answer-box {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    background: #131c30;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  .custom-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .send-custom-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: #38bdf8;
+    color: #061324;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .cancel-custom-btn {
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    background: transparent;
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .next-btn {
+    display: none;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 11px;
+    background: #facc15;
+    color: #081122;
+    font-size: 0.92rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .summary-box {
+    display: none;
+    background: #151f34;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 14px;
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .summary-box h3 {
+    color: #fde047;
+    font-size: 1.05rem;
+  }
+
+  .summary-box p {
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .clan-dedication-box {
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .clan-dedication-tag {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #facc15;
+  }
+
+  .clan-dedication-text {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.6;
+  }
+
+  .unique-thanks-box {
+    background: rgba(250, 204, 21, 0.09);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .unique-thanks-tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #facc15;
+  }
+
+  .unique-thanks-text {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.65;
+  }
+
+  .screen-tip {
+    font-size: 0.82rem;
+    color: #93c5fd;
+    text-align: center;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="top-header">
+    <div class="brand-title">
+      <span class="brand-badge">ساعة ويلي</span>
+      <h1>محاكي ضيف الحلقة</h1>
+    </div>
+    <div class="stats-row">
+      <span class="stat-pill" id="hypeStat">الحماس: 50%</span>
+      <span class="stat-pill" id="vibeStat">التفاعل: 50%</span>
+      <span class="stat-pill" id="stepStat">السؤال: 0 / 6</span>
+    </div>
+  </div>
+
+  <!-- شاشة البداية -->
+  <div id="setupScreen">
+    <div class="setup-card">
+      <h2>أولاً: اختر بنت أو ولد</h2>
+      <p>اختر شكلك (بنت بعباية ونقاب أو ولد بثوب وشماغ)، بعدها اكتب اسمك، ثم اختر الكلان اللي تحبه وتتابعه.</p>
+
+      <div class="gender-selector">
+        <div class="gender-option" id="optFemale" onclick="pickGender('female')">
+          <canvas id="previewFemale" width="120" height="120"></canvas>
+          <span>بنت (عباية ونقاب)</span>
+        </div>
+
+        <div class="gender-option" id="optMale" onclick="pickGender('male')">
+          <canvas id="previewMale" width="120" height="120"></canvas>
+          <span>ولد (ثوب وشماغ)</span>
+        </div>
+      </div>
+
+      <div class="step-box" id="nameStepBox">
+        <label for="guestNameInput" id="nameStepLabel">ثانياً: اكتب اسمك</label>
+        <input type="text" id="guestNameInput" class="text-input" placeholder="اكتب اسمك هنا..." maxlength="24" oninput="onNameTyped()">
+      </div>
+
+      <div class="step-box" id="clanStepBox">
+        <label>ثالثاً: اختر الكلان اللي تحبه وتتابعه</label>
+        <div class="clans-grid" id="clansGrid"></div>
+        <button type="button" class="primary-btn" id="enterStudioBtn" style="display:none; margin-top:6px;" onclick="enterStudio()">ادخل استوديو ساعة ويلي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الاستوديو والحوار -->
+  <div id="studioScreen">
+    <div class="stage-wrap">
+      <canvas id="studioCanvas" width="1280" height="720"></canvas>
+    </div>
+
+    <div class="dialogue-panel">
+      <div class="speaker-card">
+        <div class="speaker-name" id="speakerLabel">ويلي</div>
+        <div class="speaker-line" id="questionText"></div>
+      </div>
+
+      <div class="guest-reply-banner" id="guestReplyBanner"></div>
+
+      <div class="choices-list" id="choicesList"></div>
+
+      <div class="custom-answer-box" id="customAnswerBox">
+        <input type="text" id="customAnswerInput" class="text-input" placeholder="اكتب جوابك هنا...">
+        <div class="custom-actions">
+          <button type="button" class="send-custom-btn" id="sendCustomBtn" onclick="submitCustomAnswer()">إرسال الجواب</button>
+          <button type="button" class="cancel-custom-btn" id="cancelCustomBtn" onclick="cancelCustomAnswer()">رجوع للخيارات</button>
+        </div>
+      </div>
+
+      <button type="button" class="next-btn" id="nextQuestionBtn" onclick="nextQuestion()">السؤال اللي بعده</button>
+
+      <div class="summary-box" id="summaryBox">
+        <h3 id="summaryTitle">نهاية الحلقة</h3>
+        <p id="summaryText"></p>
+
+        <div class="clan-dedication-box">
+          <span class="clan-dedication-tag" id="clanDedicationTag">كلمتك الموجهة للكلان</span>
+          <div class="clan-dedication-text" id="clanDedicationText"></div>
+        </div>
+
+        <div class="unique-thanks-box">
+          <span class="unique-thanks-tag" id="thanksCounterTag">كلمة شكر خاصة لك</span>
+          <div class="unique-thanks-text" id="uniqueThanksText"></div>
+        </div>
+
+        <div class="screen-tip">خذ سكرين شوت لهذي الصفحة وورّنا إياها على تويتر مع كلمتك وكلمة الشكر!</div>
+        <button type="button" class="twitter-share-btn" onclick="shareOnTwitter()">خذ سكرين وورّنا عبر تويتر</button>
+        <button type="button" class="primary-btn" onclick="location.reload()">ابدأ حلقة جديدة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLANS = [
+  { name: "باور", bg: "#dc2626", color: "#ffffff" },
+  { name: "لفل ون", bg: "#f97316", color: "#ffffff" },
+  { name: "تويستد", bg: "linear-gradient(135deg, #2563eb 0%, #ec4899 100%)", color: "#ffffff" },
+  { name: "تي يو", bg: "#ef4444", color: "#ffffff" },
+  { name: "فالكون", bg: "#16a34a", color: "#ffffff" },
+  { name: "بيكس", bg: "#38bdf8", color: "#082f49" },
+  { name: "R8", bg: "linear-gradient(135deg, #1d4ed8 0%, #4c1d95 100%)", color: "#ffffff" },
+  { name: "لينكس", bg: "#facc15", color: "#1e1b04" },
+  { name: "انسايبر", bg: "#eab308", color: "#1e1b04" },
+  { name: "يونيفيرس", bg: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #f8fafc 100%)", color: "#ffffff" },
+  { name: "فييل", bg: "#9333ea", color: "#ffffff" }
+];
+
+const state = {
+  gender: null,
+  name: "",
+  clan: null,
+  hype: 50,
+  vibe: 50,
+  step: 0,
+  customCount: 0,
+  clanMessage: "",
+  thanksMessage: "",
+  mood: "smile"
+};
+
+function buildQuestionsForClan(clanName) {
+  if (clanName === "فييل") {
+    return [
+      {
+        isFinalDedication: false,
+        q: `حياك الله في سيت ساعة ويلي الجديد! عرفنا إنك متابعة ومشجعة لكلان فييل — وهو كلان بنات مميز — كيف بدأت قصتك ومتابعتك للبنات من البداية؟`,
+        options: [
+          {
+            text: `عرفت بنات فييل من مقاطعهم وبثوثهم العفوية، ومن وقتها صرت أتابع كل جديد ينزلونه.`,
+            hype: 12,
+            vibe: 11,
+            mood: "laugh",
+            reply: `العفوية بين البنات في فييل هي اللي تخلي المتابعة ممتعة وقريبة للقلب.`
+          },
+          {
+            text: `لفتني حماس البنات وروح الفريق بينهم في التحديات والبطولات، فشدوني على طول.`,
+            hype: 11,
+            vibe: 12,
+            mood: "hyped",
+            reply: `روح الفريق والتعاون بين بنات فييل يبين قوة الكلان وحماسه.`
+          },
+          {
+            text: `تابعتهم بالصدفة عن طريق مقطع انتشر لهم، وبعدها صرت من الداعمين الدائمين لكلان البنات.`,
+            hype: 9,
+            vibe: 13,
+            mood: "curious",
+            reply: `أحياناً مقطع واحد يفتح باب محبة ومتابعة طويلة لكلان فييل.`
+          }
+        ]
+      },
+      {
+        isFinalDedication: false,
+        q: `كمتابعة لكلان فييل، وش أكثر نوع محتوى يشدك عند البنات وتستنينه دايم بحماس؟`,
+        options: [
+          {
+            text: `المقالب والتحديات الجماعية اللي تجمع البنات وتطلع مواقف تضحك.`,
+            hype: 14,
+            vibe: 12,
+            mood: "laugh",
+            reply: `فعلاً جلسات وتحديات بنات فييل تطلع أفضل الكليبات والضحك.`
+          },
+          {
+            text: `البثوث المباشرة والسوالف القريبة من المتابعين بدون تكلف.`,
+            hype: 11,
+            vibe: 14,
+            mood: "smile",
+            reply: `البث المباشر يعطي مساحة حلوة لقرب البنات من جمهورهم.`
+          },
+          {
+            text: `المنافسات القوية والبطولات لما يدخلون البنات بتركيز وحماس عالي.`,
+            hype: 13,
+            vibe: 11,
+            mood: "hyped",
+            reply: `أجواء المنافسة والحماس لما يشدون حيلهم البنات تكون غير.`
+          }
+        ]
+      },
+      {
+        isFinalDedication: false,
+        q: `بصراحة كمتابعة، وش أكثر شيء يميز كلان فييل ككلان بنات عن باقي الكلانات بنظرك؟`,
+        options: [
+          {
+            text: `قرب البنات من جمهورهم وتقديرهم للمتابعين في كل مناسبة.`,
+            hype: 12,
+            vibe: 14,
+            mood: "hyped",
+            reply: `تقدير البنات لجمهورهم هو الأساس اللي يبني محبة صادقة.`
+          },
+          {
+            text: `التنوع في شخصيات البنات، كل وحدة لها أسلوبها وجوها الخاص اللي يكمل الباقي.`,
+            hype: 11,
+            vibe: 12,
+            mood: "curious",
+            reply: `لما تتنوع شخصيات البنات في فييل يصير للكلان نكهة مختلفة ومميزة.`
+          },
+          {
+            text: `الاستمرارية والتطور المستمر في الأفكار وجودة المحتوى عند البنات.`,
+            hype: 10,
+            vibe: 12,
+            mood: "smile",
+            reply: `الاستمرارية هي أكثر شيء يثبت حضور بنات فييل وتميزهم.`
+          }
+        ]
+      },
+      {
+        isFinalDedication: false,
+        q: `لو صارت فعالية أو لقاء مفتوح لجمهور كلان فييل وقدرتي تحضرين وتقابلين البنات، وش أول شيء بتسوينه؟`,
+        options: [
+          {
+            text: `بسلّم على البنات وأتصور معهم وأقول لهم إن محتواهم يغير جوي للأفضل.`,
+            hype: 13,
+            vibe: 14,
+            mood: "laugh",
+            reply: `كلمة صادقة مثل هذي تعني للبنات في فييل الشيء الكثير.`
+          },
+          {
+            text: `بدخل مع البنات في تحدي سريع قدام الجمهور عشان نعيش الحماس لايف.`,
+            hype: 15,
+            vibe: 12,
+            mood: "hyped",
+            reply: `يا سلام على الحماس! بتكون لقطة رهيبة مع بنات فييل.`
+          },
+          {
+            text: `بشكر البنات على تعبهم وباخذ منهم نصيحة أو ذكرى حلوة من اللقاء.`,
+            hype: 10,
+            vibe: 13,
+            mood: "smile",
+            reply: `الذكريات الحلوة مع البنات هي اللي تبقى بعد كل فعالية.`
+          }
+        ]
+      },
+      {
+        isFinalDedication: false,
+        q: `وش تتمنين تشوفين من كلان فييل والبنات في الفترة الجاية من مشاريع أو بطولات؟`,
+        options: [
+          {
+            text: `أتمنى أشوف البنات يحققون بطولات كبيرة ويرفعون اسم فييل في كل محفل.`,
+            hype: 14,
+            vibe: 12,
+            mood: "hyped",
+            reply: `طموح كبير ويستاهلون البنات كل خير وإنجاز.`
+          },
+          {
+            text: `أتمنى يكملون البنات بنفس الروح الحلوة ويطلقون أفكار وبرامج جديدة تبهج الجمهور.`,
+            hype: 12,
+            vibe: 13,
+            mood: "laugh",
+            reply: `الأفكار الجديدة من البنات دايم تجدد الحماس عند المتابعين.`
+          },
+          {
+            text: `أهم شيء يستمرون البنات مع بعض بنفس المحبة والترابط اللي نشوفه بينهم.`,
+            hype: 11,
+            vibe: 14,
+            mood: "smile",
+            reply: `الترابط والمحبة بين البنات هو سر نجاح فييل الحقيقي.`
+          }
+        ]
+      },
+      {
+        isFinalDedication: true,
+        q: `وصلنا لختام الحلقة.. المايك معك الآن، وجهي كلمة من قلبك لكلان فييل وللبنات ومتابعينهم!`,
+        options: []
+      }
+    ];
+  }
+
+  return [
+    {
+      isFinalDedication: false,
+      q: `حياك الله في سيت ساعة ويلي الجديد! عرفنا إنك من متابعين ومحبين كلان ${clanName}.. كيف بدأت قصتك ومتابعتك لهم من البداية؟`,
+      options: [
+        {
+          text: `عرفتهم من مقاطعهم وبثوثهم العفوية، ومن وقتها صرت أتابع كل جديد ينزلونه.`,
+          hype: 12,
+          vibe: 11,
+          mood: "laugh",
+          reply: `العفوية هي اللي تخلي الواحد يتعلق بالكلان ويحس إنه قريب منهم.`
+        },
+        {
+          text: `لفتني حماسهم وروح الفريق بينهم في البطولات والتحديات، فشدوني على طول.`,
+          hype: 11,
+          vibe: 12,
+          mood: "hyped",
+          reply: `روح الفريق هي سر نجاح أي كلان قوي يستمر في القمة.`
+        },
+        {
+          text: `تابعتهم بالصدفة عن طريق مقطع انتشر لهم، وبعدها صرت من الداعمين الدائمين.`,
+          hype: 9,
+          vibe: 13,
+          mood: "curious",
+          reply: `أحياناً مقطع واحد يفتح باب محبة ومتابعة لسنوات.`
+        }
+      ]
+    },
+    {
+      isFinalDedication: false,
+      q: `كمتابع وفي لكلان ${clanName}، وش أكثر نوع محتوى يشدك لهم وتستناه دايم بحماس؟`,
+      options: [
+        {
+          text: `المقالب والتحديات الجماعية اللي تجمع الأعضاء وتطلع مواقف تضحك.`,
+          hype: 14,
+          vibe: 12,
+          mood: "laugh",
+          reply: `فعلاً الجلسات والتحديات الجماعية تطلع أفضل الكليبات والضحك.`
+        },
+        {
+          text: `البثوث المباشرة والسوالف القريبة من المتابعين بدون تكلف.`,
+          hype: 11,
+          vibe: 14,
+          mood: "smile",
+          reply: `البث المباشر يعطي مساحة حقيقية للتواصل بين الأعضاء والجمهور.`
+        },
+        {
+          text: `المنافسات القوية والبطولات لما يدخلون بتركيز وحماس عالي.`,
+          hype: 13,
+          vibe: 11,
+          mood: "hyped",
+          reply: `أجواء البطولات ترفع الأدرينالين عند الكل، لاعبين ومتابعين.`
+        }
+      ]
+    },
+    {
+      isFinalDedication: false,
+      q: `بصراحة كمتابع، وش أكثر شيء يميز كلان ${clanName} عن باقي الكلانات في الساحة بنظرك؟`,
+      options: [
+        {
+          text: `قربهم من جمهورهم وتقديرهم للمتابعين في كل مناسبة.`,
+          hype: 12,
+          vibe: 14,
+          mood: "hyped",
+          reply: `تقدير الجمهور هو الأساس اللي يبني قاعدة جماهيرية ما تهتز.`
+        },
+        {
+          text: `التنوع في الشخصيات، كل عضو له أسلوبه وجوه الخاص اللي يكمل الباقين.`,
+          hype: 11,
+          vibe: 12,
+          mood: "curious",
+          reply: `لما تتنوع الشخصيات يصير الكلان شامل وممتع لكل الأذواق.`
+        },
+        {
+          text: `الاستمرارية والتطور المستمر في الأفكار وجودة المحتوى.`,
+          hype: 10,
+          vibe: 12,
+          mood: "smile",
+          reply: `الاستمرارية هي أصعب شيء وأكثر شيء يثبت قوة الكلان.`
+        }
+      ]
+    },
+    {
+      isFinalDedication: false,
+      q: `لو صارت فعالية أو لقاء مفتوح لجمهور كلان ${clanName} وقدرت تحضر وتقابلهم، وش أول شيء بتسويه؟`,
+      options: [
+        {
+          text: `بسلّم عليهم وأتصور معهم وأقول لهم إن محتواهم يغير جوي للأفضل.`,
+          hype: 13,
+          vibe: 14,
+          mood: "laugh",
+          reply: `كلمة صادقة مثل هذي تعني لصناع المحتوى الشيء الكثير.`
+        },
+        {
+          text: `بدخل معهم في تحدي سريع قدام الجمهور عشان نعيش الحماس لايف.`,
+          hype: 15,
+          vibe: 12,
+          mood: "hyped",
+          reply: `يا سلام على الجرأة والحماس! بتكون لقطة للتاريخ.`
+        },
+        {
+          text: `بشكرهم على تعبهم وباخذ منهم نصيحة أو ذكرى حلوة من اللقاء.`,
+          hype: 10,
+          vibe: 13,
+          mood: "smile",
+          reply: `الذكريات الطيبة هي اللي تبقى بعد كل فعالية.`
+        }
+      ]
+    },
+    {
+      isFinalDedication: false,
+      q: `وش تتمنى تشوف من كلان ${clanName} في الفترة الجاية من مشاريع أو بطولات؟`,
+      options: [
+        {
+          text: `أتمنى أشوفهم يحققون بطولات كبيرة ويرفعون الاسم في كل محفل.`,
+          hype: 14,
+          vibe: 12,
+          mood: "hyped",
+          reply: `طموح كبير ويستاهلون كل خير وإنجاز.`
+        },
+        {
+          text: `أتمنى يكملون بنفس الروح الحلوة ويطلقون أفكار وبرامج جديدة تبهج الجمهور.`,
+          hype: 12,
+          vibe: 13,
+          mood: "laugh",
+          reply: `الأفكار الجديدة دايم تجدد الحماس عند المتابعين.`
+        },
+        {
+          text: `أهم شيء يستمرون مع بعض بنفس المحبة والترابط اللي نشوفه بينهم.`,
+          hype: 11,
+          vibe: 14,
+          mood: "smile",
+          reply: `الترابط بين الأعضاء هو سر النجاح الحقيقي.`
+        }
+      ]
+    },
+    {
+      isFinalDedication: true,
+      q: `وصلنا لختام الحلقة.. المايك معك الآن، وجه كلمة من قلبك لكلان ${clanName} وأعضائه ومتابعينه!`,
+      options: []
+    }
+  ];
+}
+
+/* بنك أكثر من 3,840 جملة شكر مختلفة بدون تكرار */
+const OPENINGS = [
+  "شكراً من الأعماق", "ألف شكر وتقدير", "ممتنين جداً لحضورك", "يعطيك ألف عافية",
+  "كل الشكر والامتنان", "نشكرك من القلب", "تقدير كبير لك", "سعدنا جداً بوجودك",
+  "الله يسعدك ويجزاك خير", "شكراً على وقتك الثمين", "حضورك أسعدنا كثيراً", "أجمل التحايا وأصدق الشكر",
+  "شكراً لمرورك وتفاعلك", "نقدر جداً تجربتك للرابط", "مشاركتك أضافت نكهة خاصة", "شكراً لأنك عشت التجربة معنا",
+  "تحية كبيرة لك", "شكراً من كل قلبي", "أعظم شكر لك", "نثمن جداً وقتك واهتمامك"
+];
+
+const EXPERIENCES = [
+  "لأنك فتحت الرابط وخضت الحلقة كاملة", "على تفاعلك الجميل مع أسئلة الحلقة",
+  "لأنك جلست في الاستوديو وشاركتنا ردودك", "على إكمالك الأسئلة والأجوبة للنهاية",
+  "لأنك أعطيت المحاكي من وقتك وذوقك", "على روحك الحلوة أثناء خوض التجربة",
+  "لأنك جربت المحاكي بكل تفاصيله", "على حضورك المميز في كرسي الضيف",
+  "لأنك تفاعلت مع أجواء الحلقة من البداية", "على اختياراتك وردودك خلال الجلسة",
+  "لأنك شاركتنا هذه التجربة التفاعلية", "على متابعتك ودعمك المستمر لهذا النوع من الأفكار",
+  "لأنك دخلت الاستوديو وعيّشت نفسك الجو", "على طاقتك الإيجابية في نهاية الحلقة",
+  "لأنك كملت المشوار حتى آخر سؤال", "على زيارتك للرابط وتجربة المحاكي"
+];
+
+const CLOSINGS = [
+  "وعساك دايم بخير وسعادة.", "والقادم أجمل وأحلى بإذن الله.",
+  "ووجودك يفرق ويسعدنا دائماً.", "ونتمنى لك كل التوفيق في كل خطوة.",
+  "ودائماً نرحب بك في أي وقت.", "والله يديم عليك راحة البال والضحكة.",
+  "وتسلم يمينك على هالتفاعل الجميل.", "وعسى أيامك كلها أفراح ونجاحات.",
+  "ولا تحرمنا من طلتك وحضورك.", "والله يكتب لك الخير وين ما كنت.",
+  "ونشوفك على خير في تجارب قادمة.", "وشكراً لأنك كنت جزءاً من هالحلقة."
+];
+
+const TOTAL_THANKS_COUNT = OPENINGS.length * EXPERIENCES.length * CLOSINGS.length;
+
+function getUniqueThanksMessage(guestName) {
+  const storageKey = "willy_hour_used_thanks_clans_v5";
+  let used = [];
+  try {
+    used = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  } catch (e) {
+    used = [];
+  }
+
+  let available = [];
+  for (let i = 0; i < TOTAL_THANKS_COUNT; i++) {
+    if (!used.includes(i)) available.push(i);
+  }
+
+  if (available.length === 0) {
+    used = [];
+    for (let i = 0; i < TOTAL_THANKS_COUNT; i++) available.push(i);
+  }
+
+  const chosenIndex = available[Math.floor(Math.random() * available.length)];
+  used.push(chosenIndex);
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(used));
+  } catch (e) {}
+
+  const oIdx = chosenIndex % OPENINGS.length;
+  const eIdx = Math.floor(chosenIndex / OPENINGS.length) % EXPERIENCES.length;
+  const cIdx = Math.floor(chosenIndex / (OPENINGS.length * EXPERIENCES.length)) % CLOSINGS.length;
+
+  return {
+    serial: chosenIndex + 1,
+    total: TOTAL_THANKS_COUNT,
+    text: `${OPENINGS[oIdx]} يا ${guestName}، ${EXPERIENCES[eIdx]}، ${CLOSINGS[cIdx]}`
+  };
+}
+
+function initClansGrid() {
+  const grid = document.getElementById("clansGrid");
+  grid.innerHTML = "";
+  CLANS.forEach((clanObj) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "clan-btn";
+    btn.textContent = clanObj.name;
+    btn.style.background = clanObj.bg;
+    btn.style.color = clanObj.color;
+    btn.onclick = () => selectClan(clanObj.name, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectClan(clanName, clickedBtn) {
+  state.clan = clanName;
+  document.querySelectorAll(".clan-btn").forEach((b) => b.classList.remove("active"));
+  if (clickedBtn) clickedBtn.classList.add("active");
+  document.getElementById("enterStudioBtn").style.display = "block";
+}
+
+function pickGender(gender) {
+  state.gender = gender;
+  document.getElementById("optFemale").classList.toggle("active", gender === "female");
+  document.getElementById("optMale").classList.toggle("active", gender === "male");
+
+  const nameBox = document.getElementById("nameStepBox");
+  const lbl = document.getElementById("nameStepLabel");
+  const inp = document.getElementById("guestNameInput");
+  nameBox.style.display = "flex";
+  lbl.textContent = gender === "female" ? "ثانياً: اكتب اسمك (الضيفة)" : "ثانياً: اكتب اسمك (الضيف)";
+  inp.placeholder = gender === "female" ? "مثال: سارة أو ليان" : "مثال: خالد أو فيصل";
+  inp.focus();
+
+  if (inp.value.trim().length > 0) {
+    document.getElementById("clanStepBox").style.display = "flex";
+  }
+}
+
+function onNameTyped() {
+  const val = document.getElementById("guestNameInput").value.trim();
+  document.getElementById("clanStepBox").style.display = val.length > 0 ? "flex" : "none";
+}
+
+let activeQuestions = [];
+
+function enterStudio() {
+  if (!state.gender) {
+    pickGender("female");
+    return;
+  }
+  const typed = document.getElementById("guestNameInput").value.trim();
+  if (!typed) {
+    document.getElementById("guestNameInput").focus();
+    return;
+  }
+  if (!state.clan) {
+    state.clan = CLANS[0].name;
+  }
+
+  state.name = typed;
+  state.hype = 50;
+  state.vibe = 50;
+  state.step = 0;
+  state.customCount = 0;
+  state.clanMessage = "";
+  state.thanksMessage = "";
+  state.mood = "smile";
+
+  activeQuestions = buildQuestionsForClan(state.clan);
+
+  document.getElementById("setupScreen").style.display = "none";
+  document.getElementById("studioScreen").style.display = "flex";
+
+  renderQuestion();
+  drawStudio();
+}
+
+function updateStats() {
+  state.hype = Math.max(0, Math.min(100, state.hype));
+  state.vibe = Math.max(0, Math.min(100, state.vibe));
+  document.getElementById("hypeStat").textContent = `الحماس: ${state.hype}%`;
+  document.getElementById("vibeStat").textContent = `التفاعل: ${state.vibe}%`;
+  document.getElementById("stepStat").textContent = `السؤال: ${Math.min(state.step + 1, activeQuestions.length)} / ${activeQuestions.length}`;
+}
+
+function renderQuestion() {
+  updateStats();
+  document.getElementById("guestReplyBanner").style.display = "none";
+  document.getElementById("customAnswerBox").style.display = "none";
+  document.getElementById("nextQuestionBtn").style.display = "none";
+
+  const list = document.getElementById("choicesList");
+  list.innerHTML = "";
+
+  if (state.step >= activeQuestions.length) {
+    showSummary();
+    return;
+  }
+
+  const item = activeQuestions[state.step];
+  document.getElementById("speakerLabel").textContent = "ويلي";
+  document.getElementById("questionText").textContent = `يا ${state.name}، ${item.q}`;
+
+  if (item.isFinalDedication) {
+    list.style.display = "none";
+    const box = document.getElementById("customAnswerBox");
+    box.style.display = "flex";
+    const inp = document.getElementById("customAnswerInput");
+    inp.value = "";
+    inp.placeholder = `اكتب كلمتك الموجهة لكلان ${state.clan}...`;
+    document.getElementById("sendCustomBtn").textContent = `إرسال كلمتي لكلان ${state.clan}`;
+    document.getElementById("cancelCustomBtn").style.display = "none";
+    inp.focus();
+    return;
+  }
+
+  document.getElementById("cancelCustomBtn").style.display = "inline-block";
+  document.getElementById("sendCustomBtn").textContent = "إرسال الجواب";
+  document.getElementById("customAnswerInput").placeholder = "اكتب جوابك هنا...";
+  list.style.display = "flex";
+
+  item.options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn";
+    btn.textContent = opt.text;
+    btn.onclick = () => chooseAnswer(opt.text, opt.hype, opt.vibe, opt.mood, opt.reply, false);
+    list.appendChild(btn);
+  });
+
+  const otherBtn = document.createElement("button");
+  otherBtn.type = "button";
+  otherBtn.className = "choice-btn other-btn";
+  otherBtn.textContent = "جواب آخر (اكتب جوابك بنفسك)";
+  otherBtn.onclick = () => {
+    document.getElementById("choicesList").style.display = "none";
+    document.getElementById("customAnswerBox").style.display = "flex";
+    const inp = document.getElementById("customAnswerInput");
+    inp.value = "";
+    inp.focus();
+  };
+  list.appendChild(otherBtn);
+}
+
+function cancelCustomAnswer() {
+  document.getElementById("customAnswerBox").style.display = "none";
+  document.getElementById("choicesList").style.display = "flex";
+}
+
+function submitCustomAnswer() {
+  const inp = document.getElementById("customAnswerInput");
+  const val = inp.value.trim();
+  if (!val) {
+    inp.focus();
+    return;
+  }
+  const currentItem = activeQuestions[state.step];
+  if (currentItem && currentItem.isFinalDedication) {
+    state.clanMessage = val;
+    chooseAnswer(
+      val,
+      15,
+      15,
+      "hyped",
+      `كلمة من القلب وتوصل لكلان ${state.clan} بإذن الله، يعطيك العافية يا ${state.name}.`,
+      true
+    );
+    return;
+  }
+
+  state.customCount += 1;
+  chooseAnswer(val, 13, 14, "curious", `رد جميل منك يا ${state.name}، يعطيك العافية على كلامك.`, false);
+}
+
+function chooseAnswer(replyText, dHype, dVibe, mood, willyReply, isDedication) {
+  state.hype += dHype;
+  state.vibe += dVibe;
+  state.mood = mood;
+  updateStats();
+
+  document.getElementById("choicesList").style.display = "none";
+  document.getElementById("customAnswerBox").style.display = "none";
+
+  const banner = document.getElementById("guestReplyBanner");
+  banner.style.display = "block";
+  banner.textContent = isDedication
+    ? `${state.name} (كلمة لكلان ${state.clan}): "${replyText}"`
+    : `${state.name}: "${replyText}"`;
+
+  document.getElementById("questionText").textContent = willyReply;
+
+  const nextBtn = document.getElementById("nextQuestionBtn");
+  nextBtn.style.display = "block";
+  nextBtn.textContent = state.step + 1 < activeQuestions.length ? "السؤال اللي بعده" : "عرض الخلاصة وكلمة الشكر";
+
+  drawStudio();
+}
+
+function nextQuestion() {
+  state.step += 1;
+  renderQuestion();
+  drawStudio();
+}
+
+function showSummary() {
+  document.getElementById("choicesList").style.display = "none";
+  document.getElementById("customAnswerBox").style.display = "none";
+  document.getElementById("nextQuestionBtn").style.display = "none";
+  document.getElementById("guestReplyBanner").style.display = "none";
+  document.getElementById("questionText").textContent = `شرفتنا ونورت الاستوديو يا ${state.name}، وتحية كبيرة لكل محبين كلان ${state.clan}.`;
+
+  let title = `حلقة متابع وفي لكلان ${state.clan}`;
+  if (state.hype >= 88 && state.vibe >= 88) {
+    title = `أقوى داعم ومتابع لكلان ${state.clan}`;
+  }
+
+  document.getElementById("summaryTitle").textContent = `${title} — ${state.name}`;
+  document.getElementById("summaryText").textContent =
+    `وصل حماس الحلقة إلى ${state.hype}% والتفاعل إلى ${state.vibe}% خلال جلستك في استوديو ساعة ويلي.`;
+
+  document.getElementById("clanDedicationTag").textContent = `كلمتك الموجهة لكلان ${state.clan}:`;
+  document.getElementById("clanDedicationText").textContent = `"${state.clanMessage}"`;
+
+  const thanks = getUniqueThanksMessage(state.name);
+  state.thanksMessage = thanks.text;
+  document.getElementById("thanksCounterTag").textContent =
+    `كلمة شكر خاصة لك (#${thanks.serial} من أصل ${thanks.total} رسالة شكر مختلفة)`;
+  document.getElementById("uniqueThanksText").textContent = thanks.text;
+
+  document.getElementById("summaryBox").style.display = "flex";
+}
+
+function shareOnTwitter() {
+  const tweetLines = [
+    `حلقتي في محاكي ساعة ويلي — الكلان: ${state.clan} (${state.name})`,
+    `كلمتي لكلان ${state.clan}: "${state.clanMessage}"`,
+    `كلمة الشكر: ${state.thanksMessage}`,
+    `خذت سكرين ووريتكم — #ساعة_ويلي`
+  ];
+  const tweetText = encodeURIComponent(tweetLines.join("\n\n"));
+  const intentUrl = `https://twitter.com/intent/tweet?text=${tweetText}`;
+  window.open(intentUrl, "_blank", "noopener,noreferrer");
+}
+
+function drawPreviewAvatar(canvas, gender) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 8, w * 0.5, h * 0.5, w * 0.72);
+  bg.addColorStop(0, "#1d2942");
+  bg.addColorStop(1, "#070a10");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  if (gender === "female") {
+    drawFemaleAbayaNiqab(ctx, w * 0.5, h * 0.95, 0.94);
+  } else {
+    drawMaleThobeShemagh(ctx, w * 0.5, h * 0.95, 0.94);
+  }
+}
+
+function drawFemaleAbayaNiqab(ctx, x, baseY, sc) {
+  ctx.save();
+  ctx.translate(x, baseY);
+  ctx.scale(sc, sc);
+
+  const abayaGrad = ctx.createLinearGradient(-36, -74, 36, 0);
+  abayaGrad.addColorStop(0, "#181a20");
+  abayaGrad.addColorStop(0.5, "#0b0c10");
+  abayaGrad.addColorStop(1, "#15171d");
+  ctx.fillStyle = abayaGrad;
+  ctx.beginPath();
+  ctx.moveTo(-36, 0);
+  ctx.quadraticCurveTo(-30, -60, -15, -70);
+  ctx.lineTo(15, -70);
+  ctx.quadraticCurveTo(30, -60, 36, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#090a0d";
+  ctx.beginPath();
+  ctx.ellipse(0, -85, 22, 26, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#e3b596";
+  ctx.beginPath();
+  ctx.roundRect(-12, -91, 24, 9.5, 4);
+  ctx.fill();
+
+  ctx.fillStyle = "#18120e";
+  ctx.beginPath();
+  ctx.ellipse(-5.5, -86.5, 2.8, 1.9, 0, 0, Math.PI * 2);
+  ctx.ellipse(5.5, -86.5, 2.8, 1.9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#120d0a";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-9.5, -90); ctx.lineTo(-2, -90.5);
+  ctx.moveTo(2, -90.5); ctx.lineTo(9.5, -90);
+  ctx.stroke();
+
+  ctx.fillStyle = "#08090c";
+  ctx.beginPath();
+  ctx.roundRect(-16, -81.5, 32, 20, 6);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawMaleThobeShemagh(ctx, x, baseY, sc) {
+  ctx.save();
+  ctx.translate(x, baseY);
+  ctx.scale(sc, sc);
+
+  ctx.fillStyle = "#f1f5f9";
+  ctx.beginPath();
+  ctx.moveTo(-24, -76);
+  ctx.lineTo(-32, -24);
+  ctx.lineTo(-14, -26);
+  ctx.lineTo(-12, -68);
+  ctx.lineTo(12, -68);
+  ctx.lineTo(14, -26);
+  ctx.lineTo(32, -24);
+  ctx.lineTo(24, -76);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#b91c1c";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(-28, -32); ctx.lineTo(-16, -32);
+  ctx.moveTo(-29, -38); ctx.lineTo(-15, -38);
+  ctx.moveTo(16, -32); ctx.lineTo(28, -32);
+  ctx.moveTo(15, -38); ctx.lineTo(29, -38);
+  ctx.stroke();
+
+  const thobeGrad = ctx.createLinearGradient(-32, -68, 32, 0);
+  thobeGrad.addColorStop(0, "#e2e8f0");
+  thobeGrad.addColorStop(0.5, "#ffffff");
+  thobeGrad.addColorStop(1, "#cbd5e1");
+  ctx.fillStyle = thobeGrad;
+  ctx.beginPath();
+  ctx.moveTo(-32, 0);
+  ctx.lineTo(-22, -66);
+  ctx.lineTo(22, -66);
+  ctx.lineTo(32, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, -66); ctx.lineTo(0, -36);
+  ctx.stroke();
+
+  ctx.fillStyle = "#e0ab89";
+  ctx.beginPath();
+  ctx.ellipse(0, -82, 13.5, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(0, -86, 15.5, Math.PI * 0.96, Math.PI * 2.04);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#b91c1c";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  ctx.strokeStyle = "#090a0d";
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.arc(0, -89, 15.2, Math.PI * 0.94, Math.PI * 2.06);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#27272a";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, -91.5, 15.2, Math.PI * 0.94, Math.PI * 2.06);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#1f1612";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-8, -85); ctx.lineTo(-2.5, -85.5);
+  ctx.moveTo(2.5, -85.5); ctx.lineTo(8, -85);
+  ctx.stroke();
+
+  ctx.fillStyle = "#18120e";
+  ctx.beginPath();
+  ctx.arc(-5, -81.5, 1.9, 0, Math.PI * 2);
+  ctx.arc(5, -81.5, 1.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#7c2d12";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, -75, 4.5, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawStudio() {
+  const canvas = document.getElementById("studioCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const curtainGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+  curtainGrad.addColorStop(0, "#050608");
+  curtainGrad.addColorStop(0.55, "#0d0f14");
+  curtainGrad.addColorStop(1, "#060709");
+  ctx.fillStyle = curtainGrad;
+  ctx.fillRect(0, 0, w, h * 0.65);
+
+  for (let x = 16; x < w; x += 28) {
+    const foldGrad = ctx.createLinearGradient(x - 10, 0, x + 12, 0);
+    foldGrad.addColorStop(0, "rgba(0,0,0,0.45)");
+    foldGrad.addColorStop(0.5, "rgba(255,255,255,0.05)");
+    foldGrad.addColorStop(1, "rgba(0,0,0,0.5)");
+    ctx.fillStyle = foldGrad;
+    ctx.fillRect(x, 0, 14, h * 0.65);
+  }
+
+  const spotGrad = ctx.createRadialGradient(w * 0.5, h * 0.14, 15, w * 0.5, h * 0.45, w * 0.48);
+  spotGrad.addColorStop(0, "rgba(255, 246, 224, 0.14)");
+  spotGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = spotGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  drawStudioPropShelf(ctx, w * 0.185, h * 0.28, w * 0.115, h * 0.30, true);
+  drawStudioPropShelf(ctx, w * 0.70, h * 0.28, w * 0.115, h * 0.30, false);
+
+  drawFoliagePlant(ctx, w * 0.355, h * 0.24, 1.0);
+  drawFoliagePlant(ctx, w * 0.645, h * 0.24, 1.05);
+
+  const tvX = w * 0.402;
+  const tvY = h * 0.28;
+  const tvW = w * 0.196;
+  const tvH = h * 0.22;
+
+  ctx.fillStyle = "#2b1d12";
+  ctx.fillRect(tvX - 18, tvY + tvH + 6, tvW + 36, 46);
+  ctx.fillStyle = "#12151c";
+  ctx.fillRect(tvX - 10, tvY + tvH + 14, tvW + 20, 30);
+
+  ctx.fillStyle = "#090c12";
+  ctx.fillRect(tvX - 7, tvY - 7, tvW + 14, tvH + 14);
+
+  const screenGrad = ctx.createLinearGradient(tvX, tvY, tvX + tvW, tvY + tvH);
+  screenGrad.addColorStop(0, "#1d75f0");
+  screenGrad.addColorStop(0.65, "#1249a6");
+  screenGrad.addColorStop(1, "#0b2e6e");
+  ctx.fillStyle = screenGrad;
+  ctx.fillRect(tvX, tvY, tvW, tvH);
+
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath();
+  ctx.moveTo(tvX, tvY + tvH);
+  ctx.lineTo(tvX + tvW * 0.32, tvY + tvH);
+  ctx.lineTo(tvX, tvY + tvH * 0.58);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(tvX + tvW, tvY);
+  ctx.lineTo(tvX + tvW * 0.75, tvY);
+  ctx.lineTo(tvX + tvW, tvY + tvH * 0.34);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+  ctx.shadowBlur = 8;
+  ctx.font = "900 32px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("ساعة ويلي", tvX + tvW * 0.5, tvY + tvH * 0.52);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = "#16120e";
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+  const rugGrad = ctx.createRadialGradient(w * 0.5, h * 0.79, 40, w * 0.5, h * 0.79, w * 0.48);
+  rugGrad.addColorStop(0, "#f2ede2");
+  rugGrad.addColorStop(0.75, "#e2dac9");
+  rugGrad.addColorStop(1, "#c7bca6");
+  ctx.fillStyle = rugGrad;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.5, h * 0.79, w * 0.46, h * 0.20, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawCenterTable(ctx, w * 0.5, h * 0.69);
+  drawOttoman(ctx, w * 0.08, h * 0.75);
+  drawOttoman(ctx, w * 0.92, h * 0.75);
+
+  drawGuestOnStage(ctx, w * 0.25, h * 0.68, state.gender, state.name);
+  drawWillyOnStage(ctx, w * 0.75, h * 0.68, state.mood);
+}
+
+function drawStudioPropShelf(ctx, x, y, sw, sh, isLeft) {
+  ctx.fillStyle = "#3a2617";
+  ctx.fillRect(x, y, sw, sh);
+  ctx.fillStyle = "#26180e";
+  ctx.fillRect(x + 6, y + sh * 0.48, sw - 12, 6);
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(x + 12, y + 18, 16, 44);
+  ctx.fillStyle = "#64748b";
+  ctx.fillRect(x + 30, y + 24, 14, 38);
+
+  const boxX = isLeft ? x + sw + 18 : x - 72;
+  const boxY = y + sh - 56;
+  ctx.fillStyle = "#1557c0";
+  ctx.fillRect(boxX, boxY, 54, 54);
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath();
+  ctx.moveTo(boxX, boxY + 54);
+  ctx.lineTo(boxX + 22, boxY + 54);
+  ctx.lineTo(boxX, boxY + 32);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 11px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("ساعة ويلي", boxX + 29, boxY + 26);
+}
+
+function drawFoliagePlant(ctx, x, y, sc) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sc, sc);
+
+  ctx.fillStyle = "#18181b";
+  ctx.beginPath();
+  ctx.moveTo(-22, 160); ctx.lineTo(22, 160); ctx.lineTo(17, 200); ctx.lineTo(-17, 200);
+  ctx.closePath();
+  ctx.fill();
+
+  const leaves = [
+    [-26, 120, -0.35, 14, 58, "#14532d"],
+    [26, 118, 0.35, 14, 58, "#14532d"],
+    [-16, 85, -0.18, 15, 72, "#166534"],
+    [16, 82, 0.18, 15, 72, "#166534"],
+    [0, 62, 0, 16, 85, "#15803d"],
+    [-28, 65, -0.45, 12, 54, "#166534"],
+    [28, 65, 0.45, 12, 54, "#166534"]
+  ];
+  leaves.forEach(([lx, ly, ang, rx, ry, col]) => {
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(ang);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  ctx.restore();
+}
+
+function drawCenterTable(ctx, x, y) {
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillRect(x - 24, y + 4, 8, 56);
+  ctx.fillRect(x + 16, y + 4, 8, 56);
+  ctx.fillRect(x - 24, y + 26, 48, 7);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 4, 38, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#1d6fe8";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2, 34, 9.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawOttoman(ctx, x, y) {
+  const g = ctx.createLinearGradient(x - 36, y - 16, x + 36, y + 18);
+  g.addColorStop(0, "#f5f1e6");
+  g.addColorStop(1, "#cfc5b0");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(x, y, 36, 18, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCreamArmchair(ctx, x, y, isRight) {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 48, 118, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const backX = isRight ? x + 56 : x - 56;
+  const chairGrad = ctx.createRadialGradient(x, y - 10, 20, x, y + 10, 125);
+  chairGrad.addColorStop(0, "#faf6ee");
+  chairGrad.addColorStop(0.65, "#e6decb");
+  chairGrad.addColorStop(1, "#c7bca4");
+
+  ctx.fillStyle = chairGrad;
+  ctx.beginPath();
+  ctx.ellipse(backX, y - 18, 48, 66, isRight ? 0.22 : -0.22, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(x, y + 22, 114, 46, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const frontX = isRight ? x - 48 : x + 48;
+  ctx.fillStyle = "#efe8d8";
+  ctx.beginPath();
+  ctx.ellipse(frontX, y + 14, 54, 34, isRight ? -0.15 : 0.15, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawGuestOnStage(ctx, x, y, gender, name) {
+  drawCreamArmchair(ctx, x, y, false);
+
+  if (gender === "female") {
+    ctx.strokeStyle = "#181a20";
+    ctx.lineWidth = 22;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y + 26);
+    ctx.lineTo(x + 66, y + 22);
+    ctx.lineTo(x + 104, y + 36);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.beginPath();
+    ctx.ellipse(x + 112, y + 38, 12, 7, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0b0c10";
+    ctx.beginPath();
+    ctx.moveTo(x - 36, y + 26);
+    ctx.quadraticCurveTo(x - 28, y - 58, x - 8, y - 66);
+    ctx.lineTo(x + 28, y - 66);
+    ctx.quadraticCurveTo(x + 48, y - 45, x + 42, y + 26);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#08090c";
+    ctx.beginPath();
+    ctx.ellipse(x + 10, y - 84, 24, 29, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e3b596";
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y - 91, 24, 10, 4);
+    ctx.fill();
+
+    ctx.fillStyle = "#18120e";
+    ctx.beginPath();
+    ctx.arc(x + 10, y - 86, 2.5, 0, Math.PI * 2);
+    ctx.arc(x + 20, y - 86, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#07080b";
+    ctx.beginPath();
+    ctx.roundRect(x - 2, y - 81, 34, 22, 6);
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 22;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y + 26);
+    ctx.lineTo(x + 66, y + 22);
+    ctx.lineTo(x + 102, y + 36);
+    ctx.stroke();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.ellipse(x + 110, y + 38, 12, 7, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(x - 14, y - 66);
+    ctx.lineTo(x - 24, y - 16);
+    ctx.lineTo(x - 4, y - 18);
+    ctx.lineTo(x + 2, y - 64);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#b91c1c";
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(x - 32, y + 26);
+    ctx.lineTo(x - 16, y - 64);
+    ctx.lineTo(x + 26, y - 64);
+    ctx.lineTo(x + 40, y + 26);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#e0ab89";
+    ctx.beginPath();
+    ctx.ellipse(x + 10, y - 82, 15, 18, 0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(x + 10, y - 86, 17.5, Math.PI * 0.94, Math.PI * 2.06);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#b91c1c";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.strokeStyle = "#090a0d";
+    ctx.lineWidth = 5.2;
+    ctx.beginPath();
+    ctx.arc(x + 10, y - 89, 17, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.stroke();
+
+    ctx.fillStyle = "#18120e";
+    ctx.beginPath();
+    ctx.arc(x + 6, y - 81, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + 16, y - 81, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = "#111318";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x + 56, y + 36);
+  ctx.lineTo(x + 48, y - 42);
+  ctx.stroke();
+
+  ctx.fillStyle = "#1f242d";
+  ctx.beginPath();
+  ctx.arc(x + 48, y - 47, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawNameTag(ctx, x + 6, y - 134, name, "#facc15");
+}
+
+function drawWillyOnStage(ctx, x, y, mood) {
+  drawCreamArmchair(ctx, x, y, true);
+
+  ctx.strokeStyle = "#14161c";
+  ctx.lineWidth = 22;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x - 14, y + 26);
+  ctx.lineTo(x - 66, y + 24);
+  ctx.lineTo(x - 98, y + 38);
+  ctx.stroke();
+
+  ctx.fillStyle = "#161920";
+  ctx.beginPath();
+  ctx.moveTo(x - 36, y + 24);
+  ctx.quadraticCurveTo(x - 30, y - 56, x - 14, y - 64);
+  ctx.lineTo(x + 22, y - 64);
+  ctx.quadraticCurveTo(x + 36, y - 42, x + 32, y + 24);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#d9a27e";
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(x - 12, y - 44);
+  ctx.lineTo(x - 42, y - 22);
+  ctx.stroke();
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.save();
+  ctx.translate(x - 46, y - 24);
+  ctx.rotate(-0.2);
+  ctx.fillRect(-10, -14, 20, 26);
+  ctx.restore();
+
+  const hx = x - 8;
+  const hy = y - 84;
+
+  ctx.fillStyle = "#dca582";
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, 18, 22, -0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#121215";
+  const curls = [
+    [-16, -12, 8], [-11, -20, 9], [-3, -23, 9.5], [6, -22, 9],
+    [14, -17, 8], [18, -9, 7], [-18, -3, 6.5]
+  ];
+  curls.forEach(([ox, oy, r]) => {
+    ctx.beginPath();
+    ctx.arc(hx + ox, hy + oy, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = "#151518";
+  ctx.beginPath();
+  ctx.arc(hx, hy + 4, 15.5, 0.12, Math.PI - 0.12);
+  ctx.fill();
+  ctx.fillRect(hx - 11, hy + 1, 22, 4);
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  if (mood === "laugh" || mood === "hyped") {
+    ctx.arc(hx, hy + 6, 6.5, 0.15, Math.PI - 0.15);
+  } else {
+    ctx.arc(hx, hy + 6, 5, 0.2, Math.PI - 0.2);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = "#14100d";
+  ctx.beginPath();
+  ctx.arc(hx - 6, hy - 3, 2.2, 0, Math.PI * 2);
+  ctx.arc(hx + 6, hy - 3, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(hx - 13, hy - 8, 10.5, 8.5);
+  ctx.strokeRect(hx + 2.5, hy - 8, 10.5, 8.5);
+  ctx.beginPath();
+  ctx.moveTo(hx - 2.5, hy - 4.5);
+  ctx.lineTo(hx + 2.5, hy - 4.5);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#111318";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x - 56, y + 36);
+  ctx.lineTo(x - 48, y - 42);
+  ctx.stroke();
+
+  ctx.fillStyle = "#1f242d";
+  ctx.beginPath();
+  ctx.arc(x - 48, y - 47, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawNameTag(ctx, hx, hy - 50, "ويلي", "#ffffff");
+}
+
+function drawNameTag(ctx, x, y, text, color) {
+  ctx.font = "bold 16px system-ui, sans-serif";
+  const tw = Math.max(76, ctx.measureText(text).width + 24);
+  ctx.fillStyle = "rgba(7, 11, 20, 0.86)";
+  ctx.beginPath();
+  ctx.roundRect(x - tw / 2, y - 13, tw, 26, 8);
+  ctx.fill();
+
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y + 0.5);
+}
+
+initClansGrid();
+drawPreviewAvatar(document.getElementById("previewFemale"), "female");
+drawPreviewAvatar(document.getElementById("previewMale"), "male");
+</script>
+</body>
+</html>
